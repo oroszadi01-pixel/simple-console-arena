@@ -1,0 +1,13 @@
+target/
+data/*.csv
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+Thumbs.db
+tmp/
+docs/*.docx
+docs/~$*.docx

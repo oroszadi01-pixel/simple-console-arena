@@ -1,0 +1,150 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+package "felulet" {
+  class Futtato {
+    - beolvaso: Scanner
+    - harcKezelo: HarcKezelo
+    - pontTar: PontTar
+    - ranglista: List~PontTar.Pontszam~
+    - ranglistaBetoltheto: boolean
+    + main(args): void
+    - indit(): void
+    - bajnoksagInditasa(): void
+    - harcostValaszt(): Harcos
+    - nevetKer(): String
+    - stilustValaszt(): Harcos.Harcstilus
+    - egeszSzamotKer(kerdes, minimum, maximum): int
+    - ranglistaMegjelenitese(): void
+    - pontszamotMent(jatekos, pont): void
+  }
+}
+
+package "modell" {
+  abstract class Harcos {
+    - nev: String
+    - tipus: String
+    - maxEletero: int
+    - alapSebzes: int
+    - kepessegHatasa: int
+    - eletero: int
+    - energia: int
+    - kepessegVarakozas: int
+    - stilus: Harcstilus
+    # Harcos(nev, tipus, maxEletero, alapSebzes, kepessegHatasa)
+    + alaptamadas(celpont): int
+    + kulonlegesTamadas(celpont): int
+    # kulonlegesHatas(): void
+    # kepesseg(): String
+    # varakozoKorok(): int
+    - celpontEllenoriz(celpont): void
+    - sebzodik(sebzes): void
+    + pihen(): void
+    + gyogyul(mennyiseg): void
+    + energiaVisszaad(mennyiseg): void
+    + korVege(): void
+    + harcstilustValt(ujStilus): void
+    + nev(): String
+    + tipus(): String
+    + eletero(): int
+    + energia(): int
+    + eletbenVan(): boolean
+    + kepessegLeirasa(): String
+    + harcstilusNeve(): String
+    + toString(): String
+  }
+  class Lovag {
+    + Lovag(nev)
+    # kulonlegesHatas(): void
+    # kepesseg(): String
+  }
+  class Varazslo {
+    + Varazslo(nev)
+    # kulonlegesHatas(): void
+    # varakozoKorok(): int
+    # kepesseg(): String
+  }
+  class Ijasz {
+    + Ijasz(nev)
+    # kulonlegesHatas(): void
+    # kepesseg(): String
+  }
+  class Ellenfel {
+    + Ellenfel(hullam)
+    - ellenfelNev(hullam): String
+    # kulonlegesHatas(): void
+    # kepesseg(): String
+  }
+  interface Harcstilus {
+    + nev(): String
+    + tamadoSebzes(sebzes): int
+    + kapottSebzes(sebzes): int
+  }
+  class Kiegyensulyozott {
+    + nev(): String
+    + tamadoSebzes(sebzes): int
+    + kapottSebzes(sebzes): int
+  }
+  class Agressziv {
+    + nev(): String
+    + tamadoSebzes(sebzes): int
+    + kapottSebzes(sebzes): int
+  }
+  class Vedekezo {
+    + nev(): String
+    + tamadoSebzes(sebzes): int
+    + kapottSebzes(sebzes): int
+  }
+  class HarcMuveletKivetel <<exception>> {
+    + HarcMuveletKivetel(uzenet)
+  }
+}
+
+package "szolgaltatas" {
+  class HarcKezelo {
+    - veletlen: Random
+    + ujEllenfel(hullam): Harcos.Ellenfel
+    + ellenfelKore(ellenfel, jatekos): String
+    + hullamPontja(hullam, gyoztes): int
+  }
+}
+
+package "tarolas" {
+  class PontTar {
+    - FEJLEC: String
+    - fajlUt: Path
+    + PontTar()
+    + PontTar(fajlUt)
+    + betolt(): List~Pontszam~
+    + ment(pontok): void
+  }
+  class Pontszam <<record>> {
+    - jatekosNev: String
+    - harcosTipus: String
+    - pont: int
+    + jatekosNev(): String
+    + harcosTipus(): String
+    + pont(): int
+    + compareTo(masik): int
+    + toString(): String
+  }
+}
+
+Harcos <|-- Lovag
+Harcos <|-- Varazslo
+Harcos <|-- Ijasz
+Harcos <|-- Ellenfel
+Harcstilus <|.. Kiegyensulyozott
+Harcstilus <|.. Agressziv
+Harcstilus <|.. Vedekezo
+Harcos "1" --> "1" Harcstilus : használja
+Futtato "1" --> "1" HarcKezelo : meghívja
+Futtato "1" --> "1" PontTar : mentést kér
+Futtato "1" --> "0..*" Pontszam : ranglistában tárolja
+Futtato ..> Harcos : játékost választ
+HarcKezelo ..> Ellenfel : létrehozza
+HarcKezelo ..> Harcos : harcoltat
+PontTar ..> Pontszam : beolvas és ment
+Pontszam ..|> Comparable~Pontszam~
+Harcos ..> HarcMuveletKivetel : dobhatja
+@enduml
