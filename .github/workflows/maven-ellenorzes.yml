@@ -1,0 +1,26 @@
+name: Maven-indítás ellenőrzése
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  inditas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Indítás és kilépés a főmenüből
+        shell: bash
+        run: |
+          printf '3\n' | mvn --batch-mode --no-transfer-progress clean compile exec:java | tee inditas.log
+          grep -F '3. Kilépés' inditas.log

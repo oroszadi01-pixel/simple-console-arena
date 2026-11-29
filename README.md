@@ -7,8 +7,7 @@ Egyszerű, magyar nyelvű Java konzoljáték. Válassz harcost, küzdj meg háro
 Szükséges: JDK 17 vagy újabb és Maven 3.8 vagy újabb.
 
 ```text
-mvn clean compile
-mvn exec:java
+mvn clean compile exec:java
 ```
 
 IntelliJ IDEA-ban ezt a mappát vagy a `pom.xml` fájlt nyisd meg. A program belépési pontja a `felulet.Futtato` osztály.
