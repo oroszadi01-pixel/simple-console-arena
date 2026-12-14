@@ -24,16 +24,13 @@ Választás:
 
 ## A kód felépítése
 
-A program négy Java-fájlra és négy szerepkörre van bontva:
+A `felulet.Futtato` állítja össze az objektumokat. A `KonzolMenu` a főmenüben választott képernyőt nyitja meg. A `HarciKepernyo` vezeti a párbeszédet harc közben, a `RanglistaKepernyo` megjeleníti az eredményeket és visszajelzést ad a mentésről. A `KarakterValaszto` kínálja fel a karaktereket és stílusokat, a `KonzolBemenet` kezeli a billentyűzetről érkező választ. A `Bajnoksag` vezeti a hullámokat, a köröket, a pontokat és a jutalmakat. A `HarcKezelo` választja ki és hajtja végre a gépi ellenfél válaszát.
 
-- `src/main/java/felulet/Futtato.java`: konzolmenü és felhasználói bemenet.
-- `src/main/java/modell/Harcos.java`: absztrakt harcos, a lovag, varázsló, íjász és ellenfél, a harcstílusok, valamint a saját harci kivétel.
-- `src/main/java/szolgaltatas/HarcKezelo.java`: hullámok, pontszámítás és az ellenfél véletlenszerű köre.
-- `src/main/java/tarolas/PontTar.java`: ranglista-CSV beolvasása és mentése, valamint a `Pontszam` rekord.
+A `modell` csomagban vannak a harcosok és a `Pontszam` rekord. A `modell.stilus` tartalmazza a cserélhető sebzési szabályokat. A `Ranglista` rendezi az eredményeket, a `PontTar` kezeli a CSV-fájlt. A ranglista megnyitáskor olvas, a mentés pedig az aktuális fájl sikeres beolvasása után rögzíti az új eredményt.
 
-## Tervezési minta
-
-A **Strategy (stratégia)** mintát a `Harcos.Harcstilus` interfész és a `Harcos.Kiegyensulyozott`, `Harcos.Agressziv`, `Harcos.Vedekezo` megvalósítások mutatják be. A harcos futás közben kiválasztott stratégiát használja, így ugyanaz a támadás más sebzést és védelmet adhat.
+```text
+mvn clean test
+```
 
 ## A feladatkiírás követelményei
 

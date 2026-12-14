@@ -1,6 +1,8 @@
 package modell;
 
-/** A közös harcosadatok és a három választható harcos. */
+import modell.stilus.Harcstilus;
+import modell.stilus.Kiegyensulyozott;
+
 public abstract class Harcos {
     private final String nev;
     private final String tipus;
@@ -61,7 +63,6 @@ public abstract class Harcos {
     protected abstract void kulonlegesHatas();
     protected abstract String kepesseg();
 
-    /** A képesség után kihagyandó saját körök száma. */
     protected int varakozoKorok() { return 2; }
 
     private void sebzodik(int sebzes) {
@@ -81,7 +82,6 @@ public abstract class Harcos {
         if (mennyiseg > 0) energia = Math.min(100, energia + mennyiseg);
     }
 
-    /** Egy saját kör végén csökkenti a képesség várakozási idejét. */
     public final void korVege() {
         if (kepessegVarakozas > 0) kepessegVarakozas--;
     }
@@ -99,71 +99,5 @@ public abstract class Harcos {
     public final String kepessegLeirasa() { return kepesseg(); }
     public final String harcstilusNeve() { return stilus.nev(); }
 
-    public interface Harcstilus {
-        String nev();
-        int tamadoSebzes(int sebzes);
-        int kapottSebzes(int sebzes);
-    }
-
-    public static final class Kiegyensulyozott implements Harcstilus {
-        public String nev() { return "Kiegyensúlyozott"; }
-        public int tamadoSebzes(int sebzes) { return sebzes; }
-        public int kapottSebzes(int sebzes) { return sebzes; }
-    }
-
-    public static final class Agressziv implements Harcstilus {
-        public String nev() { return "Agresszív"; }
-        public int tamadoSebzes(int sebzes) { return (int) (sebzes * 1.2); }
-        public int kapottSebzes(int sebzes) { return (int) Math.ceil(sebzes * 1.15); }
-    }
-
-    public static final class Vedekezo implements Harcstilus {
-        public String nev() { return "Védekező"; }
-        public int tamadoSebzes(int sebzes) { return (int) (sebzes * 0.85); }
-        public int kapottSebzes(int sebzes) { return (int) Math.ceil(sebzes * 0.75); }
-    }
-
-    public static final class Lovag extends Harcos {
-        public Lovag(String nev) { super(nev, "Lovag", 180, 20, 12); }
-        protected void kulonlegesHatas() { energiaVisszaad(5); }
-        protected String kepesseg() { return "Pajzstörő csapás: erős ütés, 45 energia"; }
-    }
-
-    public static final class Varazslo extends Harcos {
-        public Varazslo(String nev) { super(nev, "Varázsló", 165, 22, 15); }
-        protected void kulonlegesHatas() { gyogyul(8); }
-        protected int varakozoKorok() { return 1; }
-        protected String kepesseg() { return "Tűzgömb: nagy sebzés és 8 ÉP gyógyítás, 45 energia"; }
-    }
-
-    public static final class Ijasz extends Harcos {
-        public Ijasz(String nev) { super(nev, "Íjász", 175, 21, 10); }
-        protected void kulonlegesHatas() { gyogyul(12); }
-        protected String kepesseg() { return "Hármas lövés: sebzés és 12 ÉP gyógyítás, 45 energia"; }
-    }
-
-    /** Az ellenfél harcosként viselkedik, ezért ugyanazokat a műveleteket használhatja. */
-    public static final class Ellenfel extends Harcos {
-        public Ellenfel(int hullam) {
-            super(ellenfelNev(hullam), "Ellenfél", 145 + hullam * 22, 13 + hullam * 2, 8);
-        }
-
-        private static String ellenfelNev(int hullam) {
-            if (hullam < 1 || hullam > 3) throw new IllegalArgumentException("A hullám sorszáma 1 és 3 közé essen.");
-            return new String[]{"Vándor Íjász", "Parázs Varázsló", "Aréna Bajnoka"}[hullam - 1];
-        }
-
-        protected void kulonlegesHatas() { }
-        protected String kepesseg() { return "Erős támadás"; }
-    }
-
-    public static final class HarcMuveletKivetel extends Exception {
-        public HarcMuveletKivetel(String uzenet) { super(uzenet); }
-    }
-
-    @Override
-    public final String toString() {
-        return nev + " (" + tipus + ") | ÉP " + eletero + "/" + maxEletero + " | Energia " + energia
-                + "/100 | " + stilus.nev();
-    }
+    public final int maxEletero() { return maxEletero; }
 }

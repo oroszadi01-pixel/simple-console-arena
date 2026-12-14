@@ -1,40 +1,32 @@
 package szolgaltatas;
 
 import modell.Harcos;
-
+import modell.HarcMuveletKivetel;
 import java.util.Random;
 
-/** Az ellenfelek létrehozása, véletlenszerű köre és a hullámpontok kezelése. */
 public final class HarcKezelo {
-    private final Random veletlen = new Random();
+    private final Random veletlen;
 
-    public Harcos.Ellenfel ujEllenfel(int hullam) {
-        return new Harcos.Ellenfel(hullam);
+    public HarcKezelo(Random veletlen) {
+        this.veletlen = veletlen;
     }
 
-    public String ellenfelKore(Harcos.Ellenfel ellenfel, Harcos jatekos) {
-        int muvelet = veletlen.nextInt(3);
-        if (muvelet == 1 && ellenfel.energia() >= 45) {
-            try {
-                int sebzes = ellenfel.kulonlegesTamadas(jatekos);
-                ellenfel.korVege();
-                return "[ELLENFÉL] Különleges támadás: " + sebzes + " ÉP sebzés.";
-            } catch (Harcos.HarcMuveletKivetel nemHasznalhato) {
-                // Ha még várakozik a képesség, az ellenfél egyszerűen alaptámad.
-            }
+    public record Valasz(Akcio akcio, int sebzes) {}
+
+    public Valasz ellenfelKore(Harcos ellenfel, Harcos jatekos) {
+        Akcio akcio = switch (veletlen.nextInt(3)) {
+            case 1 -> Akcio.KULONLEGES;
+            case 2 -> Akcio.PIHENES;
+            default -> Akcio.ALAPTAMADAS;
+        };
+        int sebzes;
+        try {
+            sebzes = akcio.vegrehajt(ellenfel, jatekos);
+        } catch (HarcMuveletKivetel nemHasznalhato) {
+            akcio = Akcio.ALAPTAMADAS;
+            sebzes = ellenfel.alaptamadas(jatekos);
         }
-        if (muvelet == 2) {
-            ellenfel.pihen();
-            ellenfel.korVege();
-            return "[ELLENFÉL] Az ellenfél pihen.";
-        }
-        int sebzes = ellenfel.alaptamadas(jatekos);
         ellenfel.korVege();
-        return "[ELLENFÉL] Alaptámadás: " + sebzes + " ÉP sebzés.";
+        return new Valasz(akcio, sebzes);
     }
-
-    public int hullamPontja(int hullam, Harcos gyoztes) {
-        return 100 * hullam + gyoztes.eletero();
-    }
-
 }
